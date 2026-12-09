@@ -58,7 +58,7 @@ tag_rules:
           - pattern:
               - name: kind
                 kind: Variable
-              - name: arg2
+              - name: mode
                 kind:
                   Choice:
                     - file

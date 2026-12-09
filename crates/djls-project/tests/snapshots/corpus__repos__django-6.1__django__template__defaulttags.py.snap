@@ -110,7 +110,10 @@ tag_rules:
       Parameters:
         - name: arg
           requirement: required
-          kind: Variable
+          kind:
+            Choice:
+              - "on"
+              - "off"
     as_var: keep
   "django.template.defaulttags::tag::csp_nonce_attr":
     arg_constraints: []
@@ -505,7 +508,16 @@ tag_rules:
       Parameters:
         - name: tag
           requirement: required
-          kind: Variable
+          kind:
+            Choice:
+              - openblock
+              - closeblock
+              - openvariable
+              - closevariable
+              - openbrace
+              - closebrace
+              - opencomment
+              - closecomment
     as_var: keep
   "django.template.defaulttags::tag::url":
     arg_constraints:
