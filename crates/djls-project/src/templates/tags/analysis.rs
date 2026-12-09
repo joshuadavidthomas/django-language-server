@@ -300,7 +300,7 @@ fn analyze_compile_function_with_context(
                 let mut arguments = extract_arg_names(
                     &env,
                     &result.constraints.required_keywords,
-                    &[],
+                    &result.constraints.choice_at_constraints,
                     &result.constraints.arg_constraints,
                 );
                 project_parameter_consumption(
@@ -749,8 +749,12 @@ pub(super) fn extract_arg_names(
             .iter()
             .find(|choice| choice.position == pos_split)
         {
+            let name = named_positions
+                .iter()
+                .find(|(p, _)| *p == pos)
+                .map_or_else(|| format!("arg{pos}"), |(_, name)| name.clone());
             args.push(TagArgument {
-                name: format!("arg{pos}"),
+                name,
                 requirement: ParameterRequirement::Required,
                 kind: TagArgumentKind::Choice(choice.values.clone()),
                 consumption: ArgumentConsumption::Unknown,

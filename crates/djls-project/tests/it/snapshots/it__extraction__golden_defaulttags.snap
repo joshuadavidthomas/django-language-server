@@ -80,7 +80,10 @@ tag_rules:
       Parameters:
         - name: arg
           requirement: required
-          kind: Variable
+          kind:
+            Choice:
+              - "on"
+              - "off"
     as_var: keep
   "django.template.defaulttags::tag::cycle":
     arg_constraints:

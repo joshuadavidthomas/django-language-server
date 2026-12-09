@@ -80,7 +80,10 @@ tag_rules:
       Parameters:
         - name: arg1
           requirement: required
-          kind: Variable
+          kind:
+            Choice:
+              - "on"
+              - "off"
     as_var: keep
   "django.templatetags.tz::tag::timezone":
     arg_constraints:

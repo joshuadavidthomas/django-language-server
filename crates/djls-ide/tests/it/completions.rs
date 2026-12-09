@@ -785,6 +785,75 @@ fn project_backed_for_completes_correlated_django_forms() {
 }
 
 #[test]
+fn bundled_django_choice_arguments_complete_their_allowed_values() {
+    let cases = [
+        ("autoescape-name.html", "{% autoesc§ %}"),
+        ("autoescape-argument.html", "{% autoescape § %}"),
+        ("templatetag-argument.html", "{% templatetag § %}"),
+    ];
+    let parsed = cases
+        .iter()
+        .map(|(name, marked)| {
+            let (source, offset) = source_and_offset(marked).expect("choice cursor marker");
+            (*name, source, offset)
+        })
+        .collect::<Vec<_>>();
+    let mut fixture = ProjectFixture::new("/test/project").settings(&ProjectSettings {
+        dirs: vec!["/test/project/templates".into()],
+        ..ProjectSettings::default()
+    });
+    for (name, source, _) in &parsed {
+        fixture = fixture.file(format!("/test/project/templates/{name}"), source);
+    }
+    let mut db = TestDatabase::new();
+    fixture.install(&mut db).expect("choice completion fixture");
+    let items_for = |name: &str, offset: Offset| -> Vec<ls_types::CompletionItem> {
+        let file = db
+            .file(Utf8Path::new(&format!("/test/project/templates/{name}")))
+            .expect("choice template");
+        match completion(&db, file, offset, PositionEncoding::Utf16, true) {
+            Some(ls_types::CompletionResponse::Array(items)) => items,
+            Some(ls_types::CompletionResponse::List(list)) => list.items,
+            None => Vec::new(),
+        }
+    };
+    let inserted_text = |item: &ls_types::CompletionItem| match item.text_edit.as_ref() {
+        Some(ls_types::CompletionTextEdit::Edit(edit)) => Some(edit.new_text.clone()),
+        Some(ls_types::CompletionTextEdit::InsertAndReplace(edit)) => Some(edit.new_text.clone()),
+        None => item.insert_text.clone(),
+    };
+
+    let names = items_for(parsed[0].0, parsed[0].2);
+    let autoescape = names
+        .iter()
+        .find(|item| item.label == "autoescape")
+        .expect("autoescape should complete");
+    assert_eq!(
+        inserted_text(autoescape).as_deref(),
+        Some("autoescape ${1|on,off|} %}\n$0\n{% endautoescape %}")
+    );
+
+    let labels = |name: &str, offset: Offset| {
+        items_for(name, offset)
+            .into_iter()
+            .map(|item| item.label)
+            .collect::<Vec<_>>()
+    };
+    let autoescape_arguments = labels(parsed[1].0, parsed[1].2);
+    assert!(
+        ["on", "off"]
+            .iter()
+            .all(|value| autoescape_arguments.contains(&(*value).to_string())),
+        "autoescape should offer on and off: {autoescape_arguments:?}"
+    );
+    let templatetag_arguments = labels(parsed[2].0, parsed[2].2);
+    assert!(
+        templatetag_arguments.contains(&"openblock".to_string()),
+        "templatetag should offer its allowed names: {templatetag_arguments:?}"
+    );
+}
+
+#[test]
 fn tag_name_completion_documents_tag_from_library_source() {
     let (source, offset) = source_and_offset("{% fo§ %}").expect("for cursor marker");
     let mut db = TestDatabase::new();
