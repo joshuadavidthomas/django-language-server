@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "codspeed": {
+      "type": "http",
       "url": "https://mcp.codspeed.io/mcp",
       "auth": "oauth"
     }
