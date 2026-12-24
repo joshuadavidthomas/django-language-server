@@ -22,7 +22,7 @@ djls-testing = { path = "crates/djls-testing" }
 djls-wasm = { path = "crates/djls-wasm" }
 
 # core deps, pin exact versions
-salsa = "0.28.0"
+salsa = "0.29.0"
 tower-lsp-server = { version = "0.23.0", features = ["proposed"] }
 
 annotate-snippets = "0.12"
